@@ -61,7 +61,6 @@ private final class Bound(site: Site) extends Specular:
       jobs = Site.job(site),
       checks = Nil,
       preflight = Nil,
-      scalaRelease = List(ScalaReleaseDep(histos.Organization("org.scala-lang"), "scala3-tasty-inspector")),
     )
 
   def run(request: RunRequest): ZIO[Scope & PluginScopes, PluginRunError, PluginOutput] =
