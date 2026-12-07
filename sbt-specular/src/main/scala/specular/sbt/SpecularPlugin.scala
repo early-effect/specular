@@ -155,6 +155,8 @@ object SpecularPlugin extends AutoPlugin:
     // .sbt/matrix/<id>, so the builder cannot infer the root from its working directory.
     specularSourceRoot := (ThisBuild / baseDirectory).value,
     specularCiteFormat := "as-written",
+    // The reader has to be this project's compiler. A plain libraryDependencies line only evicts upward.
+    dependencyOverrides += "org.scala-lang" %% "scala3-tasty-inspector" % scalaVersion.value,
     // CI / early-effect/.github specular-docs workflow sets these via env when deploying to Pages.
     specularBasePath            := sys.env.getOrElse("SPECULAR_BASE_PATH", "."),
     specularDocsUrl             := sys.env.getOrElse("SPECULAR_DOCS_URL", ""),

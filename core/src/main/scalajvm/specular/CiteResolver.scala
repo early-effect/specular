@@ -4,7 +4,9 @@ import org.scalafmt.Scalafmt
 import org.scalafmt.config.ScalafmtConfig
 import zio.*
 
-import java.io.IOException
+import dotty.tools.tasty.TastyFormat
+
+import java.io.{IOException, InputStream}
 import java.net.{URL, URLClassLoader}
 import java.nio.charset.{CharacterCodingException, CodingErrorAction, StandardCharsets}
 import java.nio.file.{Files, Path, Paths, StandardCopyOption}
@@ -230,12 +232,66 @@ object CiteResolver:
 
   private final case class Opened(tasty: Path, classpath: List[Path])
 
+  /** A file minor newer than this compiler's reader cannot be unpickled. Do not call the inspector. */
+  private[specular] def requireReadable(path: Path, fullName: String): IO[CiteError, Unit] =
+    inspectorClass(fullName) *> headerOf(path, fullName).flatMap: header =>
+      val readerMajor = TastyFormat.MajorVersion
+      val readerMinor = TastyFormat.MinorVersion
+      if header.major == readerMajor && header.minor > readerMinor then
+        ZIO.fail(CiteError.InspectorTooOld(fullName, header.major, header.minor, readerMajor, readerMinor))
+      else ZIO.unit
+
+  private def inspectorClass(fullName: String): IO[CiteError, Unit] =
+    ZIO
+      .attemptBlocking:
+        try
+          Class.forName("scala.tasty.inspector.TastyInspector")
+          Right(())
+        catch
+          case _: ClassNotFoundException | _: NoClassDefFoundError =>
+            Left(CiteError.InspectorMissing(fullName))
+      .mapError(t => CiteError.InspectorFailed(fullName, Option(t.getMessage).getOrElse(t.getClass.getName)))
+      .flatMap(ZIO.fromEither)
+
+  private final case class TastyHeader(major: Int, minor: Int)
+
+  private def headerOf(path: Path, fullName: String): IO[CiteError, TastyHeader] =
+    ZIO
+      .attemptBlocking(readHeader(path))
+      .mapError(_ => CiteError.InspectorFailed(fullName, "could not read the TASTy header"))
+      .flatMap:
+        case Left(detail)  => ZIO.fail(CiteError.InspectorFailed(fullName, detail))
+        case Right(header) => ZIO.succeed(header)
+
+  /** Four natural numbers. A value under 128 is one byte. The high bit continues. */
+  private def readHeader(path: Path): Either[String, TastyHeader] =
+    val in = Files.newInputStream(path)
+    try
+      val major        = readNat(in)
+      val minor        = readNat(in)
+      val experimental = readNat(in)
+      val tooling      = readNat(in)
+      if major < 0 || minor < 0 || experimental < 0 || tooling < 0 then Left("TASTy header is truncated")
+      else Right(TastyHeader(major, minor))
+    finally in.close()
+
+  private def readNat(in: InputStream): Int =
+    def go(acc: Int, shift: Int): Int =
+      val b = in.read()
+      if b < 0 then -1
+      else
+        val next = acc | ((b & 0x7f) << shift)
+        if (b & 0x80) == 0 then next
+        else if shift >= 28 then -1
+        else go(next, shift + 7)
+    go(0, 0)
+
   /** `TastyInspector` builds its classpath from its own classloader. sbt 2's test jar lives on the context classloader,
     * in the CAS cache, so an extracted `.tasty` cannot see its `.class`. Pass that jar (or the classes directory) in
     * explicitly. A `Found` span still counts when the inspector reports an error for some other unit.
     */
   private def inspect(symbol: CiteSymbol, opened: Opened): IO[CiteError, Span] =
-    ZIO.scoped {
+    requireReadable(opened.tasty, symbol.fullName) *> ZIO.scoped {
       inspectorClasspath(opened.classpath).flatMap { classpath =>
         ZIO
           .attemptBlocking:

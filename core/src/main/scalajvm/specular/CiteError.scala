@@ -56,6 +56,12 @@ enum CiteError:
   /** TASTy inspection failed. [[detail]] is the failure's own message, not a string we branch on. */
   case InspectorFailed(fullName: String, detail: String)
 
+  /** The file's TASTy is newer than `scala3-tasty-inspector` on the classpath. */
+  case InspectorTooOld(fullName: String, fileMajor: Int, fileMinor: Int, readerMajor: Int, readerMinor: Int)
+
+  /** `scala.tasty.inspector.TastyInspector` is not on the classpath. */
+  case InspectorMissing(fullName: String)
+
   case BadSourceRoot(error: Config.Error)
 
   def message: String = this match
@@ -102,12 +108,21 @@ enum CiteError:
       s"could not format $fullName ($detail)"
     case InspectorFailed(fullName, detail) =>
       s"could not inspect TASTy for $fullName ($detail)"
+    case InspectorTooOld(fullName, fileMajor, fileMinor, readerMajor, readerMinor) =>
+      s"could not inspect TASTy for $fullName (file $fileMajor.$fileMinor, reader $readerMajor.$readerMinor). ${CiteError.inspectorCoordinate}"
+    case InspectorMissing(fullName) =>
+      s"could not inspect TASTy for $fullName (scala.tasty.inspector.TastyInspector is not on the classpath). ${CiteError.inspectorCoordinate}"
     case BadSourceRoot(error) =>
       s"-Dspecular.source.root could not be read: $error"
 end CiteError
 
 object CiteError:
+  /** The inspector at the compiler this process is running. No revision is written in source. */
+  private def inspectorCoordinate: String =
+    s"org.scala-lang::scala3-tasty-inspector:${scala.util.Properties.versionNumberString}"
+
   private def describe(symbol: CiteSymbol): String =
     val params = if symbol.paramSigs.isEmpty then "()" else symbol.paramSigs.mkString("(", ", ", ")")
     val result = if symbol.resultSig.isEmpty then "" else s": ${symbol.resultSig}"
     s"$params$result"
+end CiteError
