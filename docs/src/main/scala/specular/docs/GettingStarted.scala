@@ -46,6 +46,10 @@ Projects
   )
 ```
 
+`cite` reads the TASTy of a symbol compiled in another module. The Histos plugin and sbt-specular
+force `org.scala-lang::scala3-tasty-inspector` to the module's Scala version. Leave it off the
+dependency list. A build that runs neither plugin reports that coordinate at the module's Scala version.
+
 `histos.wiring.scala` is a second file at the repo root, in the empty package. The import
 hides Histos's own `Site`, so `Site.forProject` is Specular's:
 

@@ -1,5 +1,6 @@
 package specular
 
+import dotty.tools.tasty.TastyFormat
 import specular.citefixture.*
 import zio.*
 import zio.test.*
@@ -22,6 +23,10 @@ object CiteResolverSpec extends ZIOSpecDefault:
       ZIO.attempt(deleteRecursive(root)).orDie
     )
 
+  private def writeHeader(path: Path, minor: Int): Path =
+    Files.write(path, Array(TastyFormat.MajorVersion.toByte, minor.toByte, 0.toByte, 0.toByte))
+    path
+
   private def deleteRecursive(path: Path): Unit =
     if Files.isDirectory(path) then
       val kids = Files.list(path).nn
@@ -31,6 +36,40 @@ object CiteResolverSpec extends ZIOSpecDefault:
     ()
 
   def spec = suite("CiteResolver")(
+    suite("inspector")(
+      test("a TASTy minor newer than the reader is InspectorTooOld") {
+        ZIO.scoped:
+          for
+            root    <- tempRoot("header")
+            tooNew  <- ZIO.attempt(writeHeader(root.resolve("too-new.tasty"), TastyFormat.MinorVersion + 1))
+            current <- ZIO.attempt(writeHeader(root.resolve("current.tasty"), TastyFormat.MinorVersion))
+            older   <- ZIO.attempt(writeHeader(root.resolve("older.tasty"), TastyFormat.MinorVersion - 1))
+            refused <- CiteResolver.requireReadable(tooNew, "demo.TooNew").either
+            same    <- CiteResolver.requireReadable(current, "demo.Current").either
+            prior   <- CiteResolver.requireReadable(older, "demo.Older").either
+          yield
+            val message = refused.fold(_.message, _ => "")
+            assertTrue(
+              (refused match
+                case Left(CiteError.InspectorTooOld(_, fileMajor, fileMinor, readerMajor, readerMinor)) =>
+                  fileMajor == TastyFormat.MajorVersion && fileMinor == TastyFormat.MinorVersion + 1 &&
+                  readerMajor == TastyFormat.MajorVersion && readerMinor == TastyFormat.MinorVersion
+                case _ => false
+              ),
+              message.contains("scala3-tasty-inspector"),
+              message.contains(scala.util.Properties.versionNumberString),
+              same.isRight,
+              prior.isRight,
+            )
+      },
+      test("a missing inspector names the same coordinate") {
+        val message = CiteError.InspectorMissing("demo.Missing").message
+        assertTrue(
+          message.contains("scala3-tasty-inspector"),
+          message.contains(scala.util.Properties.versionNumberString),
+        )
+      },
+    ),
     suite("definitions")(
       test("a class cite includes its scaladoc and its body, and skips a // comment above the doc") {
         for cited <- resolved(cite[Box].definition)

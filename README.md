@@ -254,6 +254,12 @@ the test run read that symbol's current source, so a body edit is not stale unde
 is the symbol anchor (`#cite-<symbol>`), not `<page>-ex-N`. A cite does not consume an example number, and
 it always emits a resolution test.
 
+A symbol compiled in another module has no span at the cite site, so the reader opens the TASTy that
+compiler wrote. The reader is `scala3-tasty-inspector`, and it has to be that compiler. The Histos
+plugin and sbt-specular force `org.scala-lang::scala3-tasty-inspector` to the module's Scala version.
+A project does not add the dependency. A build that runs neither plugin fails with that coordinate at
+the module's Scala version.
+
 ```scala
 cite[MountKey.type](_.from)            // a unique member
 cite[ExampleRunner](_.run(_: Example)) // an overload, named by its argument type

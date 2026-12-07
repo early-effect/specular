@@ -14,19 +14,19 @@ object build extends HistosBuild:
     val zio                                           = dep"dev.zio::zio:2.1.27"
     val zioTest                                       = dep"dev.zio::zio-test:2.1.27"
     val zioSbt                                        = dep"dev.zio::zio-test-sbt:2.1.27"
-    val zioJson                                       = dep"dev.zio::zio-json:1.1.0"
-    val ascent                                        = dep"rocks.earlyeffect::ascent-core:0.10.1"
-    val ascentCss                                     = dep"rocks.earlyeffect::ascent-css:0.10.1"
-    val ascentJs                                      = dep"rocks.earlyeffect::ascent-js:0.11.0"
-    val ascentHtml                                    = dep"rocks.earlyeffect::ascent-html:0.10.0"
+    val zioJson                                       = dep"dev.zio::zio-json:1.1.3"
+    val ascent                                        = dep"rocks.earlyeffect::ascent-core:0.10.2"
+    val ascentCss                                     = dep"rocks.earlyeffect::ascent-css:0.10.2"
+    val ascentJs                                      = dep"rocks.earlyeffect::ascent-js:0.11.1"
+    val ascentHtml                                    = dep"rocks.earlyeffect::ascent-html:0.10.1"
     val ascentPreview                                 = dep"rocks.earlyeffect::ascent-preview:0.11.1"
-    val heddle                                        = dep"rocks.earlyeffect::heddle:0.12.0"
+    val heddle                                        = dep"rocks.earlyeffect::heddle:0.15.2"
     val mermoid                                       = dep"rocks.earlyeffect::mermoid-ascent:0.2.0"
     val dom                                           = dep"org.scala-js::scalajs-dom:2.8.1"
-    val commonmark                                    = dep"org.commonmark:commonmark:0.30.0"
-    val commonmarkGfm                                 = dep"org.commonmark:commonmark-ext-gfm-tables:0.30.0"
+    val commonmark                                    = dep"org.commonmark:commonmark:0.33.0"
+    val commonmarkGfm                                 = dep"org.commonmark:commonmark-ext-gfm-tables:0.33.0"
     val scalafmt                                      = dep"org.scalameta::scalafmt-core:3.11.5"
-    val scalameta                                     = dep"org.scalameta::scalameta:4.17.3"
+    val scalameta                                     = dep"org.scalameta::scalameta:4.17.4"
     val tasty                                         = dep"org.scala-lang::scala3-tasty-inspector:3.9.0"
     def tested[P](module: ModuleDef[P]): ModuleDef[P] =
       module.testDependencies(zioTest, zioSbt)
@@ -91,7 +91,7 @@ object build extends HistosBuild:
         .dependsOn(fork)
         .libraryDependencies(
           dep"rocks.earlyeffect:sbt-ascent-preview_sbt2_3:0.11.1",
-          dep"org.scala-sbt:sbt:2.1.0-RC1".compileOnly,
+          dep"org.scala-sbt:sbt:2.1.2".compileOnly,
           zio,
         )
     ).pipe(tested)
@@ -131,7 +131,7 @@ object build extends HistosBuild:
       adapterShip
         .parent(Jvm)(scala310)
         .in(path"specular-histos")
-        .libraryDependencies(dep"rocks.earlyeffect::histos-api:0.6.0".compileOnly)
+        .libraryDependencies(dep"rocks.earlyeffect::histos-api:0.7.3".compileOnly)
         .pluginLibrary
     ).pipe(tested)
     Projects
