@@ -27,7 +27,7 @@ object build extends HistosBuild:
     val commonmarkGfm                                 = dep"org.commonmark:commonmark-ext-gfm-tables:0.33.0"
     val scalafmt                                      = dep"org.scalameta::scalafmt-core:3.11.5"
     val scalameta                                     = dep"org.scalameta::scalameta:4.17.4"
-    val tasty                                         = dep"org.scala-lang::scala3-tasty-inspector:3.9.0"
+    val tasty                                         = dep"org.scala-lang::scala3-tasty-inspector:3.10.1"
     def tested[P](module: ModuleDef[P]): ModuleDef[P] =
       module.testDependencies(zioTest, zioSbt)
     def flagged[P](module: ModuleDef[P]): ModuleDef[P] =
@@ -131,7 +131,7 @@ object build extends HistosBuild:
       adapterShip
         .parent(Jvm)(scala310)
         .in(path"specular-histos")
-        .libraryDependencies(dep"rocks.earlyeffect::histos-api:0.7.3".compileOnly)
+        .libraryDependencies(dep"rocks.earlyeffect::histos-api:0.9.1".compileOnly)
         .pluginLibrary
     ).pipe(tested)
     Projects
