@@ -8,12 +8,10 @@ target/
 .sbt-scripted/
 local.sbt
 
-# Histos. Products stay local. `.bsp/histos.json` is the Metals connection file.
+# Histos. Products stay local.
 .scala-build/
 .histos/
-.bsp/*
-!.bsp/histos.json
-*/.bsp/
+.bsp/
 *.class
 
 # VS Code
