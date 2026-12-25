@@ -10,8 +10,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: early-effect/histos/.github/actions/setup@0f6d959bf80568757c4a6e16398f9a2b1d4e19f9 # 0f6d959bf80568757c4a6e16398f9a2b1d4e19f9
-      - run: ./histos doctor --preflight release-specular
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "25"
+      - uses: early-effect/histos/.github/actions/setup@b16694fe5aff5422f11eaf4585b676e2b6e853c9 # b16694fe5aff5422f11eaf4585b676e2b6e853c9
+      - run: "./histos doctor --preflight release-specular"
       - run: "./histos publish release specular"
         env:
           HISTOS_SESSION: release
@@ -26,8 +29,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: early-effect/histos/.github/actions/setup@0f6d959bf80568757c4a6e16398f9a2b1d4e19f9 # 0f6d959bf80568757c4a6e16398f9a2b1d4e19f9
-      - run: ./histos doctor --preflight release-specular-histos
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "25"
+      - uses: early-effect/histos/.github/actions/setup@b16694fe5aff5422f11eaf4585b676e2b6e853c9 # b16694fe5aff5422f11eaf4585b676e2b6e853c9
+      - run: "./histos doctor --preflight release-specular-histos"
       - run: "./histos publish release specular-histos"
         env:
           HISTOS_SESSION: release
